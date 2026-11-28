@@ -1,0 +1,23 @@
+[project]
+name = "g-mcp"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+authors = [
+    { name = "Anvar", email = "anvar.shirinbayli@gmail.com" }
+]
+requires-python = ">=3.12"
+dependencies = [
+    "google-analytics-data>=0.23.3",
+    "google-api-python-client>=2.202.0",
+    "google-auth-oauthlib>=1.5.0",
+    "mcp>=2.3.0",
+    "pandas>=3.1.1",
+]
+
+[project.scripts]
+g-mcp = "g_mcp:main"
+
+[build-system]
+requires = ["uv_build>=0.13.10,<0.14.0"]
+build-backend = "uv_build"

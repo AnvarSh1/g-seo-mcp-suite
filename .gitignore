@@ -1,0 +1,29 @@
+__pycache__/
+*.pyc
+.venv/
+*.egg-info/
+dist/
+
+# Credentials — never commit these
+credentials.json
+client_secret*.json
+token.json
+*.pem
+*.key
+
+# Environment
+.env
+.env.*
+
+# OS
+.DS_Store
+Thumbs.db
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# Project-specific local files
+SEO.md
