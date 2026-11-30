@@ -37,3 +37,4 @@ Add to `~/.claude/settings.json` or project `.claude/settings.json`:
 - `src/g_mcp/search_console.py` — Search Console API wrapper
 - `src/g_mcp/analytics.py` — GA4 API wrapper
 - `src/g_mcp/analysis.py` — Pandas-based analysis (trends, anomalies, opportunities)
+- `src/g_mcp/content_checks.py` — SEO and content quality validation

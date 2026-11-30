@@ -4,7 +4,7 @@ MCP server that connects Google Search Console and Google Analytics 4 to Claude 
 
 ## Tools
 
-**12 tools** across three categories:
+**15 tools** across four categories:
 
 ### Data retrieval
 | Tool | Description |
@@ -15,6 +15,13 @@ MCP server that connects Google Search Console and Google Analytics 4 to Claude 
 | `traffic_overview` | Daily sessions, users, bounce rate, page views |
 | `top_pages` | Highest-traffic pages from GA4 |
 | `traffic_sources` | Channel breakdown (organic, direct, social, etc.) |
+
+### Indexing & sitemaps
+| Tool | Description |
+|------|-------------|
+| `sitemap_status` | List submitted sitemaps with errors, warnings, and content breakdown |
+| `inspect_url` | URL Inspection API: indexing state, crawl info, canonicals, mobile usability |
+| `coverage_audit` | Bulk-inspect all sitemap URLs, grouped by coverage state |
 
 ### Analysis
 | Tool | Description |

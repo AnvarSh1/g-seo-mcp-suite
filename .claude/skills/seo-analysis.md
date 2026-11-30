@@ -18,6 +18,11 @@ Use g-mcp MCP server tools for search performance analysis, site analytics, and 
 - `top_pages` — highest-traffic pages from GA4
 - `traffic_sources` — channel breakdown from GA4
 
+### Indexing & sitemaps
+- `sitemap_status` — submitted sitemaps with errors, warnings, content breakdown
+- `inspect_url` — URL Inspection API: indexing state, crawl info, canonicals, mobile usability
+- `coverage_audit` — bulk-inspect all sitemap URLs, grouped by coverage state
+
 ### Analysis
 - `declining_pages` — pages losing clicks/impressions over time
 - `keyword_opportunities` — high-impression queries with weak ranking (position 5-20)
