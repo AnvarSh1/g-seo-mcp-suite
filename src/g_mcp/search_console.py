@@ -60,3 +60,51 @@ class SearchConsole:
             records.append(record)
 
         return pd.DataFrame(records)
+
+    def list_sitemaps(self, site_url: str) -> list[dict]:
+        try:
+            response = self.service.sitemaps().list(siteUrl=site_url).execute()
+        except Exception as e:
+            return [{"error": str(e)}]
+
+        sitemaps = response.get("sitemap", [])
+        results = []
+        for s in sitemaps:
+            results.append({
+                "path": s.get("path"),
+                "lastSubmitted": s.get("lastSubmitted"),
+                "isPending": s.get("isPending"),
+                "isSitemapsIndex": s.get("isSitemapsIndex"),
+                "lastDownloaded": s.get("lastDownloaded"),
+                "warnings": s.get("warnings", 0),
+                "errors": s.get("errors", 0),
+                "contents": s.get("contents", []),
+            })
+        return results
+
+    def inspect_url(self, url: str, site_url: str) -> dict:
+        try:
+            response = (
+                self.service.urlInspection()
+                .index()
+                .inspect(body={"inspectionUrl": url, "siteUrl": site_url})
+                .execute()
+            )
+        except Exception as e:
+            return {"error": str(e)}
+
+        result = response.get("inspectionResult", {})
+        index_status = result.get("indexStatusResult", {})
+        mobile = result.get("mobileUsabilityResult", {})
+
+        return {
+            "coverageState": index_status.get("coverageState"),
+            "robotsTxtState": index_status.get("robotsTxtState"),
+            "indexingState": index_status.get("indexingState"),
+            "lastCrawlTime": index_status.get("lastCrawlTime"),
+            "pageFetchState": index_status.get("pageFetchState"),
+            "googleCanonical": index_status.get("googleCanonical"),
+            "userCanonical": index_status.get("userCanonical"),
+            "verdict": index_status.get("verdict"),
+            "mobileUsabilityVerdict": mobile.get("verdict"),
+        }

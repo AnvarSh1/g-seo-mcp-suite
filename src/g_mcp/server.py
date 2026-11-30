@@ -307,6 +307,36 @@ def search_analytics_crossref(
 
 
 @mcp.tool()
+def sitemap_status(site_url: str) -> str:
+    """List all submitted sitemaps and their status for a Search Console site.
+
+    Returns path, submission time, pending state, errors, warnings, and
+    content breakdown (type, submitted count, indexed count) per sitemap.
+
+    Args:
+        site_url: Search Console site URL (e.g., "https://example.com" or "sc-domain:example.com")
+    """
+    sc = _get_search_console()
+    result = sc.list_sitemaps(site_url)
+    return json.dumps(result, indent=2)
+
+
+@mcp.tool()
+def inspect_url(url: str, site_url: str) -> str:
+    """Inspect a URL using Google's URL Inspection API.
+
+    Returns indexing status, crawl info, canonical URLs, and mobile usability verdict.
+
+    Args:
+        url: The URL to inspect (must belong to the site)
+        site_url: Search Console site URL
+    """
+    sc = _get_search_console()
+    result = sc.inspect_url(url, site_url)
+    return json.dumps(result, indent=2)
+
+
+@mcp.tool()
 def content_quality_check(
     html: str,
     seo_title: str = "",
