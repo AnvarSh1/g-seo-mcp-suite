@@ -337,6 +337,30 @@ def inspect_url(url: str, site_url: str) -> str:
 
 
 @mcp.tool()
+def coverage_audit(
+    site_url: str,
+    urls: list[str] | None = None,
+    include_all: bool = False,
+) -> str:
+    """Audit index coverage for all URLs in a site's sitemaps.
+
+    Inspects each URL via the URL Inspection API and groups results by coverage state.
+    By default only returns URLs with issues (verdict != PASS).
+
+    If no URLs are provided, they are automatically extracted from the site's submitted sitemaps.
+    Rate-limited to ~2 requests/second to avoid API quota issues.
+
+    Args:
+        site_url: Search Console site URL (e.g., "https://example.com" or "sc-domain:example.com")
+        urls: Optional list of specific URLs to inspect. If omitted, URLs are fetched from sitemaps.
+        include_all: If True, include all URLs in results, not just those with issues (default: False)
+    """
+    sc = _get_search_console()
+    result = sc.coverage_audit(site_url, urls=urls, include_all=include_all)
+    return json.dumps(result, indent=2)
+
+
+@mcp.tool()
 def content_quality_check(
     html: str,
     seo_title: str = "",

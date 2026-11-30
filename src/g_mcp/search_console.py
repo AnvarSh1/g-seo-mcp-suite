@@ -1,8 +1,12 @@
 """Google Search Console API wrapper."""
 
+import time
+import xml.etree.ElementTree as ET
+from collections import Counter
 from datetime import date, timedelta
 
 import pandas as pd
+import requests as http_requests
 from googleapiclient.discovery import build
 from google.oauth2.credentials import Credentials
 
@@ -107,4 +111,79 @@ class SearchConsole:
             "userCanonical": index_status.get("userCanonical"),
             "verdict": index_status.get("verdict"),
             "mobileUsabilityVerdict": mobile.get("verdict"),
+        }
+
+    def _fetch_sitemap_urls(self, site_url: str) -> list[str]:
+        """Fetch all URLs from submitted sitemaps."""
+        sitemaps = self.list_sitemaps(site_url)
+        if not sitemaps or (len(sitemaps) == 1 and "error" in sitemaps[0]):
+            return []
+
+        ns = {"sm": "http://www.sitemaps.org/schemas/sitemap/0.9"}
+        urls = []
+
+        def parse_sitemap(sitemap_url: str) -> None:
+            try:
+                resp = http_requests.get(sitemap_url, timeout=10)
+                resp.raise_for_status()
+                root = ET.fromstring(resp.content)
+
+                # Sitemap index — recurse into child sitemaps
+                for child in root.findall("sm:sitemap/sm:loc", ns):
+                    parse_sitemap(child.text.strip())
+
+                # Regular sitemap — collect URLs
+                for loc in root.findall("sm:url/sm:loc", ns):
+                    urls.append(loc.text.strip())
+            except Exception:
+                pass
+
+        for s in sitemaps:
+            path = s.get("path")
+            if path:
+                parse_sitemap(path)
+
+        return urls
+
+    def coverage_audit(
+        self,
+        site_url: str,
+        urls: list[str] | None = None,
+        include_all: bool = False,
+    ) -> dict:
+        if urls is None:
+            urls = self._fetch_sitemap_urls(site_url)
+
+        if not urls:
+            return {"summary": {}, "issues": [], "errors": [], "total_checked": 0}
+
+        results = []
+        errors = []
+
+        for url in urls:
+            try:
+                inspection = self.inspect_url(url, site_url)
+                if "error" in inspection:
+                    errors.append({"url": url, "error": inspection["error"]})
+                else:
+                    results.append({"url": url, **inspection})
+            except Exception as e:
+                errors.append({"url": url, "error": str(e)})
+            time.sleep(0.5)
+
+        summary = dict(Counter(r.get("coverageState") for r in results))
+
+        if include_all:
+            issues = results
+        else:
+            issues = [r for r in results if r.get("verdict") != "PASS"]
+
+        issue_fields = ["url", "coverageState", "verdict", "lastCrawlTime", "pageFetchState"]
+        issues = [{k: r.get(k) for k in issue_fields} for r in issues]
+
+        return {
+            "summary": summary,
+            "issues": issues,
+            "errors": errors,
+            "total_checked": len(urls),
         }
